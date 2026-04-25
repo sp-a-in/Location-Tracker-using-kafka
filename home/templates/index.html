@@ -1,0 +1,58 @@
+<html lang='en'>
+<head>
+    <title>Real Tracking System</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=MY_API_KEY"></script>
+    <style>
+        #map{
+            height: 600px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h1>Real Tracking System</h1>
+    <div id="map">
+
+    </div>
+    <script>
+        let map;
+        let marker;
+
+        function initMap() {
+            let initLoc = {lat: 12.9753, lng: 77.591}
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 10,
+                center: initLoc,
+                restriction: {
+                    latLngBounds: {
+                        north: 16,
+                        south: 11,
+                        east: 80,
+                        west: 75
+                    },
+                    strictBounds: false
+                }
+            })
+            marker = new google.maps.Marker({
+                position: initLoc,
+                map: map
+            })
+            updateLocation();
+        }
+
+        function updateLocation() {
+            fetch('/get_data/').then(response => response.json()).then(data => {
+                var newLocation = {
+                    lat: data.latitude,
+                    lng: data.longitude
+                }
+                marker.setPosition(newLocation)
+                map.setCenter(newLocation)
+            })
+            setTimeout(updateLocation, 2000)
+        }
+
+        window.onload = initMap
+    </script>
+</body>
+</html>
